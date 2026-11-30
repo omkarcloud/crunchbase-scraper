@@ -311,6 +311,20 @@ def test_organization_entity():
     assert org["products"][0]["name"]
 
 
+def test_organization_funds_count_is_the_headline():
+    """An investor's entity embeds the first 10 funds only: Sequoia has 28 and the list holds 10."""
+    identifier = {"uuid": "u", "value": "Sequoia Capital", "permalink": "sequoia-capital", "entity_def_id": "organization"}
+    funds = [{"identifier": {"uuid": f"f{i}", "value": f"Fund {i}", "permalink": f"fund-{i}", "entity_def_id": "fund"}} for i in range(10)]
+
+    def count(**cards):
+        return parsers.organization({"properties": {"identifier": identifier}, "cards": {"funds_list": funds, **cards}}, {})["investing"]["funds_count"]
+
+    assert count(company_financials_highlights={"num_funds": 28}) == 28
+    assert count(funds_headline={"num_funds": 28}) == 28
+    assert count() == 10
+    assert parsers.organization(fx("org_openai"), {})["investing"]["funds_count"] == 2
+
+
 def test_organization_row_merges():
     row = parsers.organization_row({"uuid": "u", "properties": {
         "identifier": {"uuid": "u", "value": "Acme", "permalink": "acme", "entity_def_id": "organization"},

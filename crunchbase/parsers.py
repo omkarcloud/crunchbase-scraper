@@ -310,7 +310,8 @@ def organization(data, extra=None):
             "lead_investments_count": fin.get("num_lead_investments") or _get(cards, "investments_headline", "num_lead_investments"),
             "portfolio_count": _get(cards, "investments_headline", "num_portfolio_organizations"),
             "exits_count": extra.get("exits_count"),
-            "funds_count": len(cards.get("funds_list") or []) or None,
+            # funds_list embeds only the first 10 funds: the headline has the total
+            "funds_count": fin.get("num_funds") or _get(cards, "funds_headline", "num_funds") or len(cards.get("funds_list") or []) or None,
             "diversity_spotlight_investments_count": _get(cards, "diversity_spotlight_investments_headline", "num_diversity_spotlight_investments"),
         },
         "acquisitions_count": _get(cards, "acquisitions_headline", "num_acquisitions"),
